@@ -52,7 +52,8 @@ internal sealed class AUMChatRpcHandler : IRpcHandler<PlayerControl>
                 innerNetObject.ReportPlayer(ReportReasons.Cheating_Hacking);
                 BetterDataManager.Files.BetterDataFile.AUMData.Add(new(betterData.RealName ?? innerNetObject.Data.PlayerName, innerNetObject.GetHashPuid(), innerNetObject.Data.FriendCode, "AUM Chat RPC"));
                 BetterDataManager.Files.BetterDataFile.Save();
-                BetterNotificationManager.NotifyCheat(innerNetObject, TranslationStrings.AntiCheat_Cheat_AUMChat.LocalizedString, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.LocalizedString);
+                BetterNotificationManager.NotifyAndWarn(innerNetObject, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.Format(TranslationStrings.AntiCheat_Cheat_AUMChat),
+                    AntiCheatFlags.High);
             }
         }
         catch
@@ -68,7 +69,7 @@ internal sealed class AUMChatRpcHandler : IRpcHandler<PlayerControl>
                 innerNetObject.ReportPlayer(ReportReasons.Cheating_Hacking);
                 BetterDataManager.Files.BetterDataFile.AUMData.Add(new(innerNetObject?.ExtendedData().RealName ?? innerNetObject.Data.PlayerName, innerNetObject.GetHashPuid(), innerNetObject.Data.FriendCode, "AUM Chat RPC"));
                 BetterDataManager.Files.BetterDataFile.Save();
-                BetterNotificationManager.NotifyCheat(innerNetObject, TranslationStrings.AntiCheat_Cheat_AUMChat.LocalizedString, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.LocalizedString);
+                BetterNotificationManager.NotifyAndWarn(innerNetObject, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.Format(TranslationStrings.AntiCheat_Cheat_AUMChat), AntiCheatFlags.High);
             }
         }
     }

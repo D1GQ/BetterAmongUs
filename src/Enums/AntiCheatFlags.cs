@@ -7,5 +7,6 @@ internal enum AntiCheatFlags
     Low = 1 << 0,
     Medium = 1 << 1,
     High = 1 << 2,
-    Cancel = 1 << 3,
+    Absolute = 1 << 3,
+    Cancel = 1 << 4,
 }

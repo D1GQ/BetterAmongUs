@@ -43,7 +43,7 @@ internal sealed class ModMenuCrewRpcHandler : IRpcHandler<PlayerControl>
                 innerNetObject.ReportPlayer(ReportReasons.Cheating_Hacking);
                 BetterDataManager.Files.BetterDataFile.MMCData.Add(new(innerNetObject?.ExtendedData().RealName ?? innerNetObject.Data.PlayerName, innerNetObject.GetHashPuid(), innerNetObject.Data.FriendCode, "ModMenuCrew RPC"));
                 BetterDataManager.Files.BetterDataFile.Save();
-                BetterNotificationManager.NotifyCheat(innerNetObject, TranslationStrings.AntiCheat_Cheat_MMC.LocalizedString, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.LocalizedString);
+                BetterNotificationManager.NotifyAndWarn(innerNetObject, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.Format(TranslationStrings.AntiCheat_Cheat_MMC), AntiCheatFlags.High);
             }
         }
         catch
@@ -53,7 +53,7 @@ internal sealed class ModMenuCrewRpcHandler : IRpcHandler<PlayerControl>
                 innerNetObject.ReportPlayer(ReportReasons.Cheating_Hacking);
                 BetterDataManager.Files.BetterDataFile.MMCData.Add(new(innerNetObject?.ExtendedData().RealName ?? innerNetObject.Data.PlayerName, innerNetObject.GetHashPuid(), innerNetObject.Data.FriendCode, "ModMenuCrew RPC"));
                 BetterDataManager.Files.BetterDataFile.Save();
-                BetterNotificationManager.NotifyCheat(innerNetObject, TranslationStrings.AntiCheat_Cheat_MMC.LocalizedString, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.LocalizedString);
+                BetterNotificationManager.NotifyAndWarn(innerNetObject, TranslationStrings.AntiCheat_HasBeenDetectedWithCheatClient.Format(TranslationStrings.AntiCheat_Cheat_MMC), AntiCheatFlags.High);
             }
         }
     }

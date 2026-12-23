@@ -549,7 +549,7 @@ public static class TranslationStrings
     public static readonly TranslationString AntiCheat_DisabledModdedProtocol = new("AntiCheat.DisabledModdedProtocol");
 
     /// <summary>
-    /// Base Translation: Has been detected doing an unauthorized action
+    /// Base Translation: detected doing an unauthorized action {0}
     /// </summary>
     public static readonly TranslationString AntiCheat_UnauthorizedAction = new("AntiCheat.UnauthorizedAction");
 
@@ -574,12 +574,12 @@ public static class TranslationStrings
     public static readonly TranslationString AntiCheat_BanNameListMessage = new("AntiCheat.BanNameListMessage");
 
     /// <summary>
-    /// Base Translation: Has been detected with a cheat
+    /// Base Translation: detected with a cheat {0}
     /// </summary>
     public static readonly TranslationString AntiCheat_HasBeenDetectedWithCheat = new("AntiCheat.HasBeenDetectedWithCheat");
 
     /// <summary>
-    /// Base Translation: Has been detected with a cheat client
+    /// Base Translation: detected with a cheat client {0}
     /// </summary>
     public static readonly TranslationString AntiCheat_HasBeenDetectedWithCheatClient = new("AntiCheat.HasBeenDetectedWithCheatClient");
 

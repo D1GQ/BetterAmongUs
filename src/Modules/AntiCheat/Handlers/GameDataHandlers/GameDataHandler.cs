@@ -1,5 +1,6 @@
 ﻿using AmongUs.InnerNet.GameDataMessages;
 using BetterAmongUs.Attributes;
+using BetterAmongUs.Enums;
 using BetterAmongUs.Interfaces;
 using BetterAmongUs.Managers;
 using BetterAmongUs.Patches.Gameplay.UI;
@@ -22,7 +23,7 @@ internal sealed class GameDataHandler : IGameDataHandler
                 if (player == null)
                     return;
 
-                if (BetterNotificationManager.NotifyCheat(player, "Attempting to move in meeting", forceBan: true))
+                if (BetterNotificationManager.NotifyAndWarn(player, "Attempting to move in meeting", AntiCheatFlags.Absolute))
                 {
                     // LogRpcInfo($"Player attempted to move during meeting", player);
                 }

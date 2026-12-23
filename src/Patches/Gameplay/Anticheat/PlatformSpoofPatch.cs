@@ -53,9 +53,9 @@ internal static class PlatformSpoofPatch
                 {
                     // Invalid ID length, likely spoofing
                     player.ReportPlayer(ReportReasons.Cheating_Hacking);
-                    BetterNotificationManager.NotifyCheat(player,
-                        TranslationStrings.AntiCheat_Reason_PlatformSpoofer.LocalizedString,
-                        TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.LocalizedString
+                    BetterNotificationManager.NotifyAndWarn(player,
+                        TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.Format(TranslationStrings.AntiCheat_Reason_PlatformSpoofer),
+                        AntiCheatFlags.Absolute
                     );
                     BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {TranslationStrings.AntiCheat_Reason_PlatformSpoofer}: {__instance.XboxPlatformId}");
                 }
@@ -68,9 +68,9 @@ internal static class PlatformSpoofPatch
                 {
                     // Invalid ID length, likely spoofing
                     player.ReportPlayer(ReportReasons.Cheating_Hacking);
-                    BetterNotificationManager.NotifyCheat(player,
-                        TranslationStrings.AntiCheat_Reason_PlatformSpoofer.LocalizedString,
-                        TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.LocalizedString
+                    BetterNotificationManager.NotifyAndWarn(player,
+                        TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.Format(TranslationStrings.AntiCheat_Reason_PlatformSpoofer),
+                        AntiCheatFlags.Absolute
                     );
                     BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {TranslationStrings.AntiCheat_Reason_PlatformSpoofer}: {__instance.PsnPlatformId}");
                 }
@@ -80,9 +80,9 @@ internal static class PlatformSpoofPatch
             if (__instance.Platform is Platforms.Unknown || !Enum.IsDefined(__instance.Platform))
             {
                 player.ReportPlayer(ReportReasons.Cheating_Hacking);
-                BetterNotificationManager.NotifyCheat(player,
-                    TranslationStrings.AntiCheat_Reason_PlatformSpoofer.LocalizedString,
-                    TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.LocalizedString
+                BetterNotificationManager.NotifyAndWarn(player,
+                    TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.Format(TranslationStrings.AntiCheat_Reason_PlatformSpoofer),
+                    AntiCheatFlags.Absolute
                 );
             }
         }

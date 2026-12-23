@@ -53,7 +53,10 @@ internal static class VoteBanSystemPatch
             var player = client.Character;
             if (player != null)
             {
-                BetterNotificationManager.NotifyCheat(player, TranslationStrings.AntiCheat_Reason_VoteKick.LocalizedString, TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.LocalizedString);
+                BetterNotificationManager.NotifyAndWarn(player,
+                    TranslationStrings.AntiCheat_HasBeenDetectedWithCheat.Format(TranslationStrings.AntiCheat_Reason_VoteKick),
+                    Enums.AntiCheatFlags.Absolute
+                );
             }
         }
 

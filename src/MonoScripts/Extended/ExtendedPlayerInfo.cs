@@ -59,10 +59,10 @@ internal sealed class ExtendedPlayerInfo : MonoBehaviour, IMonoExtension<Network
 
                 if (AntiCheatInfo.RPCSentPS >= BetterGameSettings.RpcRateLimit.GetInt() && !flag)
                 {
-                    BetterNotificationManager.NotifyCheat(
+                    BetterNotificationManager.NotifyAndWarn(
                         BaseMono.Object,
-                        TranslationStrings.AntiCheat_Reason_RPCSentPS.LocalizedString,
-                        TranslationStrings.AntiCheat_UnauthorizedAction.LocalizedString
+                        TranslationStrings.AntiCheat_UnauthorizedAction.Format(TranslationStrings.AntiCheat_Reason_RPCSentPS),
+                        Enums.AntiCheatFlags.Absolute
                     );
 
                     BAUPlugin.Logger.LogCheat($"{BaseMono.Object.ExtendedData().RealName} {AntiCheatInfo.RPCSentPS} Sent.");

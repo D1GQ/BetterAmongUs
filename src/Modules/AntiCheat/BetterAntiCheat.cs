@@ -5,7 +5,6 @@ using BetterAmongUs.Data.Config;
 using BetterAmongUs.Enums;
 using BetterAmongUs.Generated;
 using BetterAmongUs.Managers;
-using BetterAmongUs.Modules.AntiCheat.RPCHandlers.NetObjectHandlers;
 using BetterAmongUs.Modules.Support;
 using BetterAmongUs.MonoScripts.Extended;
 using BetterAmongUs.Patches.Gameplay.UI.Settings;
@@ -86,6 +85,18 @@ internal static class BetterAntiCheat
 
     internal static IEnumerator CoHandleGameDataInner(InnerNetClient innerNetClient, MessageReader originalMessageReader, int msgNum, Il2CppSystem.Collections.IEnumerator original)
     {
+        if (!IsEnabled || !BAUConfigs.AntiCheat.Value)
+        {
+            yield return original;
+            yield break;
+        }
+
+        if (BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Anticheat) || !BetterGameSettings.DetectInvalidRpcs.GetBool())
+        {
+            yield return original;
+            yield break;
+        }
+
         MessageReader messageReader = MessageReader.Get(originalMessageReader);
 
         NetId netId = NetId.InvalidNetId;
@@ -98,6 +109,21 @@ internal static class BetterAntiCheat
 
             if (innerNetClient.allObjects.AllObjectsFast.TryGetValue(netId, out var innerNetObject))
             {
+                if (innerNetObject is PlayerControl player)
+                {
+                    if (CheckPlayerRpc(player, rpcCall, messageReader).HasFlag(AntiCheatFlags.Cancel))
+                    {
+                        yield break;
+                    }
+                }
+                else if (innerNetObject is PlayerPhysics playerPhysics)
+                {
+                    if (CheckPlayerRpc(playerPhysics.myPlayer, rpcCall, messageReader).HasFlag(AntiCheatFlags.Cancel))
+                    {
+                        yield break;
+                    }
+                }
+
                 var rpcHandler = RegisterRpcHandler.GetInstanceFromLookup(rpcCall);
                 if (rpcHandler != null)
                 {
@@ -135,209 +161,108 @@ internal static class BetterAntiCheat
     }
 
     /// <summary>
-    /// Handles RPCs before anti-cheat detection checks.
-    /// </summary>
-    /// <param name="player">The player who sent the RPC.</param>
-    /// <param name="callId">The RPC call ID.</param>
-    /// <param name="oldReader">The MessageReader containing RPC data.</param>
-    internal static void HandleCheatRPCBeforeCheck(PlayerControl player, byte callId, MessageReader oldReader)
-    {
-        if (!IsEnabled)
-            return;
-
-        MessageReader reader = MessageReader.Get(oldReader);
-        RPCHandler.HandleRPC(callId, player, reader, HandlerFlag.CheatRpcCheck);
-        reader.Recycle();
-    }
-
-    /// <summary>
-    /// Checks and notifies for invalid RPCs.
-    /// </summary>
-    /// <param name="player">The player who sent the RPC.</param>
-    /// <param name="callId">The RPC call ID.</param>
-    /// <param name="oldReader">The MessageReader containing RPC data.</param>
-    internal static void CheckRPC(PlayerControl player, byte callId, MessageReader oldReader)
-    {
-        if (!IsEnabled || !BAUConfigs.AntiCheat.Value)
-            return;
-
-        if (BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Anticheat) ||
-            !BetterGameSettings.DetectInvalidRpcs.GetBool())
-            return;
-
-        if (player == null)
-            return;
-
-        if (player.Data == null)
-            return;
-
-        if (player.IsLocalPlayer() && player.IsHost())
-            return;
-
-        MessageReader reader = MessageReader.Get(oldReader);
-        RPCHandler.HandleRPC(callId, player, reader, HandlerFlag.AntiCheat);
-        reader.Recycle();
-    }
-
-    /// <summary>
     /// Checks, notifies, and cancels invalid RPCs.
     /// </summary>
     /// <param name="player">The player who sent the RPC.</param>
     /// <param name="callId">The RPC call ID.</param>
     /// <param name="oldReader">The MessageReader containing RPC data.</param>
     /// <returns>True if the RPC should be processed, false if it should be canceled.</returns>
-    internal static bool CheckCancelRPC(PlayerControl player, byte callId, MessageReader oldReader)
+    internal static AntiCheatFlags CheckPlayerRpc(PlayerControl player, RpcCalls callId, MessageReader oldReader)
     {
-        try
-        {
-            if (player == null || player.Data == null) return true;
-            if (!IsEnabled || !BAUConfigs.AntiCheat.Value || BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Anticheat) || !BetterGameSettings.DetectInvalidRpcs.GetBool()) return true;
-            if (player.IsLocalPlayer() && player.IsHost()) return true;
-
-            MessageReader reader = MessageReader.Get(oldReader);
-
-            if (TrustedRPCs(callId) != true && !player.IsHost())
-            {
-                BetterNotificationManager.NotifyCheat(player, $"Unregistered RPC received: {callId}");
-                reader.Recycle();
-                return false;
-            }
-
-            if (RPCHandler.HandleRPC(callId, player, reader, HandlerFlag.AntiCheatCancel) == false)
-            {
-                reader.Recycle();
-                return false;
-            }
-
-            if (!player.IsHost())
-            {
-                if (callId is (byte)RpcCalls.SetTasks
-                or (byte)RpcCalls.ExtendLobbyTimer
-                or (byte)RpcCalls.CloseMeeting)
-                {
-                    if (BetterNotificationManager.NotifyCheat(player, TranslationStrings.AntiCheat_InvalidHostRPC.Format(Enum.GetName((RpcCalls)callId))))
-                    {
-                        BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {Enum.GetName((RpcCalls)callId)}: {!player.IsHost()}");
-                    }
-
-                    reader.Recycle();
-                    return false;
-                }
-            }
-
-            if (GameState.IsInGamePlay)
-            {
-                if (callId is (byte)RpcCalls.SetColor
-                    or (byte)RpcCalls.SetHatStr
-                    or (byte)RpcCalls.SetSkinStr
-                    or (byte)RpcCalls.SetVisorStr
-                    or (byte)RpcCalls.SetPetStr
-                    or (byte)RpcCalls.SetNamePlateStr)
-                {
-                    if (BetterNotificationManager.NotifyCheat(player, TranslationStrings.AntiCheat_InvalidSetRPC.Format(Enum.GetName((RpcCalls)callId))))
-                    {
-                        BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {Enum.GetName((RpcCalls)callId)}: {GameState.IsInGamePlay}");
-                    }
-
-                    reader.Recycle();
-                    return false;
-                }
-            }
-
-            if (GameState.IsInGame && GameState.IsLobby)
-            {
-                if (callId is (byte)RpcCalls.StartMeeting
-                    or (byte)RpcCalls.ReportDeadBody
-                    or (byte)RpcCalls.SendChatNote
-                    or (byte)RpcCalls.CloseMeeting
-                    or (byte)RpcCalls.Exiled
-                    or (byte)RpcCalls.CastVote
-                    or (byte)RpcCalls.ClearVote
-                    or (byte)RpcCalls.SetRole
-                    or (byte)RpcCalls.ClimbLadder
-                    or (byte)RpcCalls.UsePlatform
-                    or (byte)RpcCalls.UseZipline
-                    or (byte)RpcCalls.CompleteTask
-                    or (byte)RpcCalls.BootFromVent
-                    or (byte)RpcCalls.EnterVent
-                    or (byte)RpcCalls.ExitVent
-                    or (byte)RpcCalls.CloseDoorsOfType
-                    or (byte)RpcCalls.CheckMurder
-                    or (byte)RpcCalls.MurderPlayer
-                    or (byte)RpcCalls.CheckShapeshift
-                    or (byte)RpcCalls.Shapeshift
-                    or (byte)RpcCalls.RejectShapeshift
-                    or (byte)RpcCalls.CheckProtect
-                    or (byte)RpcCalls.ProtectPlayer
-                    or (byte)RpcCalls.CheckAppear
-                    or (byte)RpcCalls.StartAppear
-                    or (byte)RpcCalls.CheckVanish
-                    or (byte)RpcCalls.StartVanish)
-                {
-                    if (BetterNotificationManager.NotifyCheat(player, TranslationStrings.AntiCheat_InvalidLobbyRPC.Format(Enum.GetName((RpcCalls)callId))))
-                    {
-                        BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {Enum.GetName((RpcCalls)callId)}: {GameState.IsInGame} && {GameState.IsLobby}");
-                    }
-
-                    reader.Recycle();
-                    return false;
-                }
-            }
-
-            reader.Recycle();
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            BAUPlugin.Logger.Error(ex);
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// Handles RPCs received from players.
-    /// </summary>
-    /// <param name="player">The player who sent the RPC.</param>
-    /// <param name="callId">The RPC call ID.</param>
-    /// <param name="oldReader">The MessageReader containing RPC data.</param>
-    internal static void HandleRPC(PlayerControl player, byte callId, MessageReader oldReader)
-    {
-        if (player == null || player.Data == null || player.IsLocalPlayer())
-            return;
+        if (player == null || player.Data == null) return AntiCheatFlags.None;
+        if (!IsEnabled || !BAUConfigs.AntiCheat.Value ||
+            BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_Anticheat) || !BetterGameSettings.DetectInvalidRpcs.GetBool())
+            return AntiCheatFlags.None;
+        if (player.IsLocalPlayer() && player.IsHost())
+            return AntiCheatFlags.None;
 
         MessageReader reader = MessageReader.Get(oldReader);
-        RPCHandler.HandleRPC(callId, player, reader, HandlerFlag.Handle);
-        reader.Recycle();
-    }
 
-    /// <summary>
-    /// Checks game states when sabotaging systems.
-    /// </summary>
-    /// <param name="player">The player attempting the sabotage.</param>
-    /// <param name="systemType">The system type being updated.</param>
-    /// <param name="oldReader">The MessageReader containing system update data.</param>
-    /// <returns>True if the sabotage should be allowed, false otherwise.</returns>
-    internal static bool RpcUpdateSystemCheck(PlayerControl player, SystemTypes systemType, MessageReader oldReader)
-    {
-        MessageReader reader = MessageReader.Get(oldReader);
-        RegisterRPCHandlerAttribute.GetInstance<UpdateSystemHandler>().CatchedSystemType = systemType;
-        if (!RPCHandler.HandleRPC((byte)RpcCalls.UpdateSystem, player, reader, HandlerFlag.AntiCheatCancel))
+        if (TrustedRPCs((int)callId) != true && !player.IsHost())
         {
+            BetterNotificationManager.NotifyAndWarn(player, $"Unregistered RPC received: {callId}", AntiCheatFlags.Low);
             reader.Recycle();
-            return false;
+            return AntiCheatFlags.Cancel;
         }
+
+        if (!player.IsHost())
+        {
+            if (callId is RpcCalls.SetTasks
+            or RpcCalls.ExtendLobbyTimer
+            or RpcCalls.CloseMeeting)
+            {
+                if (BetterNotificationManager.NotifyAndWarn(player, TranslationStrings.AntiCheat_InvalidHostRPC.Format(Enum.GetName(callId)), AntiCheatFlags.High))
+                {
+                    BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {Enum.GetName((RpcCalls)callId)}: {!player.IsHost()}");
+                }
+
+                reader.Recycle();
+                return AntiCheatFlags.Cancel;
+            }
+        }
+
+        if (GameState.IsInGamePlay)
+        {
+            if (callId is RpcCalls.SetColor
+                or RpcCalls.SetHatStr
+                or RpcCalls.SetSkinStr
+                or RpcCalls.SetVisorStr
+                or RpcCalls.SetPetStr
+                or RpcCalls.SetNamePlateStr)
+            {
+                if (BetterNotificationManager.NotifyAndWarn(player, TranslationStrings.AntiCheat_InvalidSetRPC.Format(Enum.GetName(callId)), AntiCheatFlags.Medium))
+                {
+                    BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {Enum.GetName(callId)}: {GameState.IsInGamePlay}");
+                }
+
+                reader.Recycle();
+                return AntiCheatFlags.Cancel;
+            }
+        }
+
+        if (GameState.IsInGame && GameState.IsLobby)
+        {
+            if (callId is RpcCalls.StartMeeting
+                or RpcCalls.ReportDeadBody
+                or RpcCalls.SendChatNote
+                or RpcCalls.CloseMeeting
+                or RpcCalls.Exiled
+                or RpcCalls.CastVote
+                or RpcCalls.ClearVote
+                or RpcCalls.SetRole
+                or RpcCalls.ClimbLadder
+                or RpcCalls.UsePlatform
+                or RpcCalls.UseZipline
+                or RpcCalls.CompleteTask
+                or RpcCalls.BootFromVent
+                or RpcCalls.EnterVent
+                or RpcCalls.ExitVent
+                or RpcCalls.CloseDoorsOfType
+                or RpcCalls.CheckMurder
+                or RpcCalls.MurderPlayer
+                or RpcCalls.CheckShapeshift
+                or RpcCalls.Shapeshift
+                or RpcCalls.RejectShapeshift
+                or RpcCalls.CheckProtect
+                or RpcCalls.ProtectPlayer
+                or RpcCalls.CheckAppear
+                or RpcCalls.StartAppear
+                or RpcCalls.CheckVanish
+                or RpcCalls.StartVanish)
+            {
+                if (BetterNotificationManager.NotifyAndWarn(player, TranslationStrings.AntiCheat_InvalidLobbyRPC.Format(Enum.GetName(callId)), AntiCheatFlags.High))
+                {
+                    BAUPlugin.Logger.LogCheat($"{player.ExtendedData().RealName} {Enum.GetName(callId)}: {GameState.IsInGame} && {GameState.IsLobby}");
+                }
+
+                reader.Recycle();
+                return AntiCheatFlags.Cancel;
+            }
+        }
+
         reader.Recycle();
 
-        MessageReader reader2 = MessageReader.Get(oldReader);
-        if (!RPCHandler.HandleRPC((byte)RpcCalls.UpdateSystem, player, reader2, HandlerFlag.BetterHost))
-        {
-            reader2.Recycle();
-            return false;
-        }
-        reader2.Recycle();
-
-        return true;
+        return AntiCheatFlags.None;
     }
 
     /// <summary>

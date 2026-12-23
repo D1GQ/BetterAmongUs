@@ -1,5 +1,4 @@
 ﻿using BetterAmongUs.Commands;
-using BetterAmongUs.Modules.AntiCheat;
 using System.Reflection;
 using System.Runtime.Serialization;
 
@@ -86,9 +85,5 @@ internal abstract class AutoRegisterAttribute<T> : AutoRegisterAttribute where T
 }
 
 internal sealed class RegisterCommandAttribute : AutoRegisterAttribute<BaseCommand>
-{
-}
-
-internal sealed class RegisterRPCHandlerAttribute : AutoRegisterAttribute<RPCHandler>
 {
 }
