@@ -64,6 +64,8 @@ internal partial class BAUPlugin
         /// </summary>
         internal static string[] SupportedAmongUsVersions =
         [
+            "2026.12.1",
+            "2026.9.29",
             "2026.8.18"
         ];
 
