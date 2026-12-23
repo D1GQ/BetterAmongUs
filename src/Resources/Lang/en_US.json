@@ -156,5 +156,7 @@
   "Game.Summary.Result.Sabotage": "Sabotage",
   "Game.Summary.Result.CrematesDisconnected": "Cremates Disconnected",
   "Game.Summary.Result.TimeOut": "Time Out",
-  "Game.Summary.Result.NoSurvivors": "No Survivors"
+  "Game.Summary.Result.NoSurvivors": "No Survivors",
+
+  "Map.EhtDleks.Tooltip": "ehT dlekS: The Skeld mirrored from left to right. Familiar rooms and corridors, now backwards."
 }

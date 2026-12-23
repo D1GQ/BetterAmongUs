@@ -1,5 +1,6 @@
 using HarmonyLib;
 using BetterAmongUs.Modules;
+using BetterAmongUs.Generated;
 using UnityEngine;
 
 namespace BetterAmongUs.Patches.Gameplay;
@@ -125,8 +126,7 @@ internal static class EhtDleksPatch
         if (__instance.changeTooltipCo != null)
             __instance.StopCoroutine(__instance.changeTooltipCo);
 
-        __instance.tooltip.text =
-            "ehT dlekS: The Skeld mirrored from left to right. Familiar rooms and corridors, now backwards.";
+        __instance.tooltip.text = TranslationStrings.Map_EhtDleks_Tooltip.LocalizedString;
         return false;
     }
 

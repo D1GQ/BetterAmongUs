@@ -767,4 +767,9 @@ public static class TranslationStrings
     /// Base Translation: No Survivors
     /// </summary>
     public static readonly TranslationString Game_Summary_Result_NoSurvivors = new("Game.Summary.Result.NoSurvivors");
+
+    /// <summary>
+    /// Base Translation: ehT dlekS: The Skeld mirrored from left to right. Familiar rooms and corridors, now backwards.
+    /// </summary>
+    public static readonly TranslationString Map_EhtDleks_Tooltip = new("Map.EhtDleks.Tooltip");
 }
