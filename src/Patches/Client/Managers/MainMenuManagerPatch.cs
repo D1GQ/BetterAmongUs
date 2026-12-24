@@ -35,6 +35,9 @@ internal static class MainMenuManagerPatch
     [HarmonyPostfix]
     private static void MainMenuManager_Start_Postfix(MainMenuManager __instance)
     {
+        // The game sets its frame rate during startup, so apply the saved option afterward.
+        OptionsMenuBehaviourPatch.UpdateFrameRate();
+
         // Check if other mods haven't disabled the BAU logo replacement
         if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_BAULogo))
         {
