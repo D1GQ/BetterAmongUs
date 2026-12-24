@@ -1,5 +1,4 @@
 ﻿using BetterAmongUs.Modules.Support;
-using BetterAmongUs.Patches.Client;
 
 namespace BetterAmongUs.Data.Config;
 
@@ -110,7 +109,5 @@ internal static class BAUConfigs
             MinimapIcons, VentColorGroups, CommandPrefix,
             FavoriteColor, SettingsPreset
         ]);
-
-        OptionsMenuBehaviourPatch.UpdateFrameRate();
     }
 }
