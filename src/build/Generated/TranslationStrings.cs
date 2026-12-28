@@ -154,7 +154,7 @@ public static class TranslationStrings
     public static readonly TranslationString Player_PlatformHidden = new("Player.PlatformHidden");
 
     /// <summary>
-    /// Base Translation: Better User
+    /// Base Translation: Better Better User
     /// </summary>
     public static readonly TranslationString Player_BetterUser = new("Player.BetterUser");
 
