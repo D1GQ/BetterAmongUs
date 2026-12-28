@@ -1,0 +1,17 @@
+^show: true
+^type: 1
+^title: Better Better Among Us v1.4.2
+^subtitle: Come back on screen
+^listtitle: BBAU v1.4.2
+^date: 2026-12-28T15:00:00-05:00
+
+^content-en_US:
+ # Better Better Among Us v1.4.2
+ ---
+
+ ## Change Log
+
+ #### Bug Fixes
+ - Fixed the player icon being cut off the screen in chat popups
+ ---
+ ## [Github](https://github.com/jamalisontop69/BetterBetterAmongUs/)
