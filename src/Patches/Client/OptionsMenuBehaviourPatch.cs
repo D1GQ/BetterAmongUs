@@ -61,6 +61,8 @@ internal static class OptionsMenuBehaviourPatch
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_VentColorGroups, BAUConfigs.VentColorGroups, 2, __instance, MiniMapBehaviourPatch.ForceCloseMiniMap);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_BetterColorblindText, BAUConfigs.BetterColorblindText, 2, __instance, CosmeticsLayerPatch.UpdateAllColorblindText);
         ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_CompressSettingFiles, BAUConfigs.CompressSettingFiles, 2, __instance, ConvertAllSettingFiles);
+        ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_ShowClock, BAUConfigs.ShowClock, 2, __instance);
+        ClientOptionItem.CreateToggle(TranslationStrings.BetterOption_LobbyTimerWarning, BAUConfigs.LobbyTimerWarning, 2, __instance);
 
         // Button options (no toggle)
         if (!BAUPlugin.ModInfo.Starlight)
@@ -113,7 +115,7 @@ internal static class OptionsMenuBehaviourPatch
 
     internal static void UpdateFrameRate()
     {
-        // Toggle between 60 FPS (default) and 165 FPS
+        // Toggle between 60 FPS (default) and unlocked
         Application.targetFrameRate = BAUConfigs.UnlockFPS.Value ? 999 : 60;
     }
 

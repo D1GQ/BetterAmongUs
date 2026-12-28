@@ -2,7 +2,6 @@
 using Semver;
 using System.Collections;
 using System.Text.Json.Serialization;
-using UnityEngine;
 
 namespace BetterAmongUs.Network.Configs;
 
@@ -13,7 +12,7 @@ namespace BetterAmongUs.Network.Configs;
 internal sealed class BAUUpdateData
 {
     /// <summary>
-    /// Gets or sets the download link for the updated DLL file.
+    /// Gets or sets whether this update is ready to be offered to players.
     /// </summary>
     [JsonPropertyName("valid")]
     public bool Valid { get; set; } = false;
@@ -58,39 +57,68 @@ internal sealed class BAUUpdateData
     /// <summary>
     /// Downloads and applies the update.
     /// </summary>
+    /// <param name="callback">Called once with whether the update was installed.</param>
     /// <returns>IEnumerator for coroutine execution.</returns>
     /// <remarks>
     /// Downloads the new DLL file, renames the current DLL to .old,
     /// and replaces it with the downloaded file.
     /// </remarks>
-    internal IEnumerator CoDownload()
+    internal IEnumerator CoDownload(Action<bool> callback)
     {
-        int count = 0;
-        float delay = 0;
-        while (!GithubAPI.IsInternetAvailable())
+        bool online = false;
+        yield return GitHubFile.CoWaitForInternet(result => online = result);
+
+        // The callback below never runs if the download fails, so this stays false
+        bool installed = false;
+        if (online)
         {
-            count++;
-            if (count >= 17)
+            var dllPath = BAUPlugin.ModInfo.Assembly.Location;
+            yield return GitHubFile.CoDownloadFile(DllLink, dllPath + ".temp", path => installed = TryInstall(path, dllPath), true);
+        }
+
+        callback.Invoke(installed);
+    }
+
+    /// <summary>
+    /// Swaps the current DLL for the downloaded one, putting the current one back if anything goes wrong.
+    /// </summary>
+    private static bool TryInstall(string downloadedPath, string dllPath)
+    {
+        var oldPath = dllPath + ".old";
+
+        try
+        {
+            if (!IsDll(downloadedPath))
             {
-                yield break;
+                BAUPlugin.Logger.Error("Downloaded update is not a valid DLL file");
+                File.Delete(downloadedPath);
+                return false;
             }
-            if (delay < 30f) delay += 2.5f;
-            yield return new WaitForSeconds(delay);
-        }
 
-        object waiting = true;
-        var dllPath = BAUPlugin.ModInfo.Assembly.Location;
-        yield return GitHubFile.CoDownloadFile(DllLink, dllPath + ".temp", path =>
-        {
-            File.Move(dllPath, dllPath + ".old");
-            File.Move(path, dllPath);
-            waiting = false;
-        }, true);
-
-        while (waiting is true)
-        {
-            yield return null;
+            File.Move(dllPath, oldPath, true);
+            File.Move(downloadedPath, dllPath);
+            return true;
         }
+        catch (Exception ex)
+        {
+            BAUPlugin.Logger.Error($"Failed to install update: {ex}");
+
+            if (!File.Exists(dllPath) && File.Exists(oldPath))
+            {
+                File.Move(oldPath, dllPath);
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Checks for the "MZ" signature every DLL starts with.
+    /// </summary>
+    private static bool IsDll(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return stream.ReadByte() == 'M' && stream.ReadByte() == 'Z';
     }
 
     /// <summary>

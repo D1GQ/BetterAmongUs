@@ -1,0 +1,35 @@
+^show: true
+^type: 1
+^title: Better Better Among Us!
+^subtitle: It's better, but better
+^listtitle: BBAU v1.4.0
+^date: 2026-12-28T12:00:00-05:00
+
+^content-en_US:
+ # Better Better Among Us v1.4.0
+
+ The first release of **BetterBetterAmongUs**, a fork of BetterAmongUs by D1GQ!
+ ---
+
+ ## Change Log
+
+ #### Mod
+ - **Among Us Compatibility**: Updated to Among Us v19.1.0
+ - **New Name and Logo**: The mod is now called BetterBetterAmongUs
+ ---
+ #### New Features
+ - **Lobby Timer Warning**: Hosts get notified before the server closes the lobby
+ - **Show Clock Option**: Added a clock under your ping
+ - **Code Command**: Copies the lobby code to your clipboard
+ ---
+ #### Changed
+ - **Patching**: One broken patch no longer stops the whole mod from loading
+ - **FPS Counter**: Now averaged so it's easier to read
+ ---
+ #### Bug Fixes
+ - Fixed the game freezing on startup while checking for internet
+ - Fixed the main menu disappearing when an update fails to download
+ - Fixed the logger not working on Starlight
+ - Fixed the version showing as "vv" on Discord in streamer mode
+ ---
+ ## [Github](https://github.com/jamalisontop69/BetterBetterAmongUs/)

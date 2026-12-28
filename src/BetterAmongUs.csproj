@@ -1,6 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<TargetFramework>net6.0</TargetFramework>
+		<AssemblyName>BetterBetterAmongUs</AssemblyName>
+		<RootNamespace>BetterAmongUs</RootNamespace>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -79,6 +81,7 @@
 	</Target>
 
 	<!-- NuGet Core Packages -->
+	<!-- 2026.9.29 is the newest published AmongUs.GameLibs.Steam, there is no package for 2026.12.x yet -->
 	<ItemGroup>
 		<PackageReference Include="AmongUs.GameLibs.Steam" Version="2026.9.29" />
 		<PackageReference Include="BepInEx.IL2CPP.MSBuild" Version="2.0.1">
