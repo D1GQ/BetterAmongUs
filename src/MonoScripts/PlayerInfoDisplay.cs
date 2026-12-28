@@ -170,7 +170,7 @@ internal class PlayerInfoDisplay : MonoBehaviour
         if (!BAUConfigs.LobbyPlayerInfo.Value && GameState.IsLobby)
         {
             ResetText();
-            if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_NameOverride))
+            if (!BAUModdedSupportFlags.IsNameHandledByOtherMod)
             {
                 _player.RawSetName(_player.Data.PlayerName);
             }
@@ -206,7 +206,7 @@ internal class PlayerInfoDisplay : MonoBehaviour
             SetInGameInfo(_ssbTagTop);
         }
 
-        if (!BAUModdedSupportFlags.HasFlag(BAUModdedSupportFlags.Disable_NameOverride))
+        if (!BAUModdedSupportFlags.IsNameHandledByOtherMod)
         {
             if (!_player.IsInShapeshift())
             {
