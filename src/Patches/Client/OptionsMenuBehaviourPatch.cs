@@ -163,7 +163,17 @@ internal static class OptionsMenuBehaviourPatch
 
         tab.name = $"{name}Button";
         tab.DestroyTextTranslators();
-        tab.GetComponentInChildren<TextMeshPro>(true)?.SetText(name);
+        var tabText = tab.GetComponentInChildren<TextMeshPro>(true);
+        if (tabText != null)
+        {
+            // About 14 characters fit on the button at the normal size, so shrink longer names
+            const float maxCharacters = 14f;
+            float fontSize = tabText.fontSize;
+            tabText.enableAutoSizing = false;
+            tabText.enableWordWrapping = false;
+            tabText.fontSize = fontSize * Mathf.Min(1f, maxCharacters / name.Length);
+            tabText.SetText(name);
+        }
         tab.gameObject.SetActive(true);
 
         // Create content container for the new tab
