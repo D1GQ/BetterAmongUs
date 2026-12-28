@@ -124,6 +124,7 @@ internal partial class BAUPlugin : BasePlugin
             return;
 
         BAUModdedSupportFlags.Initialize();
+        BeanWorksCompat.Initialize();
         GithubAPI.Connect();
         BAUConfigs.LoadConfigs();
         BetterDataManager.Initialize();
