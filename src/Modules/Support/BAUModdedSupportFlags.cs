@@ -224,6 +224,16 @@ public static class BAUModdedSupportFlags
     private static readonly HashSet<int> _tempFlags = [];
     private static bool _initialized = false;
 
+    private const string RoleTagsGuid = "bigman.roletags";
+    private static bool _hasRoleTags = false;
+
+    /// <summary>
+    /// Gets whether another mod is in charge of the names above players right now.
+    /// RoleTags rewrites names every frame during a match, so writing them here too makes them flicker.
+    /// </summary>
+    internal static bool IsNameHandledByOtherMod =>
+        HasFlag(Disable_NameOverride) || (_hasRoleTags && !GameState.IsLobby);
+
     private static readonly BAUSupportVar<string[]> BAUSupportFlags = new("bau:flags");
 
     /// <summary>
@@ -235,6 +245,7 @@ public static class BAUModdedSupportFlags
             return;
 
         _initialized = true;
+        _hasRoleTags = IL2CPPChainloader.Instance.Plugins.ContainsKey(RoleTagsGuid);
         List<string> flags = [];
         foreach (var pluginInfo in IL2CPPChainloader.Instance.Plugins.Values)
         {
