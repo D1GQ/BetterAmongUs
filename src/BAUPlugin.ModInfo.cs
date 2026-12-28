@@ -13,7 +13,7 @@ internal partial class BAUPlugin
         /// <summary>
         /// The base version number of the mod in MAJOR.MINOR.PATCH format.
         /// </summary>
-        internal const string VERSION_NUMBER = "1.4.0";
+        internal const string VERSION_NUMBER = "1.4.1";
 
         /// <summary>
         /// The beta release number. Increment this for each beta release.

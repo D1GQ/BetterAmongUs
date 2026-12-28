@@ -1,0 +1,23 @@
+^show: true
+^type: 1
+^title: Better Better Among Us v1.4.1
+^subtitle: Fewer crashes, better options
+^listtitle: BBAU v1.4.1
+^date: 2026-12-28T13:00:00-05:00
+
+^content-en_US:
+ # Better Better Among Us v1.4.1
+ ---
+
+ ## Change Log
+
+ #### Changed
+ - **Options Tab**: Now called Better Better Options
+ ---
+ #### Bug Fixes
+ - Fixed crashes and kicks when joining a lobby with BeanWorks installed, by keeping its UnlockCosmetics setting off
+ - Fixed being disconnected when joining a new lobby right after leaving another one
+ - Fixed names flickering with RoleTags
+ - Fixed the options tab not opening when another mod adds a broken tab
+ ---
+ ## [Github](https://github.com/jamalisontop69/BetterBetterAmongUs/)

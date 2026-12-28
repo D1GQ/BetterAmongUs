@@ -166,8 +166,8 @@ internal static class OptionsMenuBehaviourPatch
         var tabText = tab.GetComponentInChildren<TextMeshPro>(true);
         if (tabText != null)
         {
-            // About 14 characters fit on the button at the normal size, so shrink longer names
-            const float maxCharacters = 14f;
+            // At the full font size about 10.5 characters fit inside the button, so shrink longer names to match
+            const float maxCharacters = 10.5f;
             float fontSize = tabText.fontSize;
             tabText.enableAutoSizing = false;
             tabText.enableWordWrapping = false;
@@ -194,10 +194,29 @@ internal static class OptionsMenuBehaviourPatch
         button.OnClick.AddListener(() =>
         {
             tab.Rollover.SetEnabledColors();
-            __instance.OpenTabGroup(index);
+            OpenTab(__instance, index);
         });
 
         return tab;
+    }
+
+    private static void OpenTab(OptionsMenuBehaviour menu, int index)
+    {
+        if (menu.Tabs.All(tab => tab != null && tab.Content != null))
+        {
+            menu.OpenTabGroup(index);
+            return;
+        }
+
+        // Another mod left an incomplete tab in the menu, which makes OpenTabGroup throw, so skip it
+        for (int i = 0; i < menu.Tabs.Length; i++)
+        {
+            var tab = menu.Tabs[i];
+            if (tab == null || tab.Content == null || i == index) continue;
+            tab.Close();
+        }
+
+        menu.Tabs[index].Open();
     }
 
     private static void UpdateTabPositions(OptionsMenuBehaviour __instance)

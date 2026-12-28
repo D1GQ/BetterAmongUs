@@ -17,6 +17,7 @@
   "ModdedLobbyMsg": "{0} does not support\n<b>Modded Lobbies</b>",
   "HostInMeeting": "Host: {0}",
   "FailedPatches": "({0} features failed to load)",
+  "BeanWorksCosmeticsDisabled": "UnlockCosmetics in BeanWorks was turned off because it crashes the game",
   "LobbyClosingSoon": "This lobby will close in {0} seconds!",
   "Setting.Preset": "Preset {0}",
   "Setting.Presets": "Presets",

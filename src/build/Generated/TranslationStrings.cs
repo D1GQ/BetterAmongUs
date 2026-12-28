@@ -119,6 +119,11 @@ public static class TranslationStrings
     public static readonly TranslationString FailedPatches = new("FailedPatches");
 
     /// <summary>
+    /// Base Translation: UnlockCosmetics in BeanWorks was turned off because it crashes the game
+    /// </summary>
+    public static readonly TranslationString BeanWorksCosmeticsDisabled = new("BeanWorksCosmeticsDisabled");
+
+    /// <summary>
     /// Base Translation: This lobby will close in {0} seconds!
     /// </summary>
     public static readonly TranslationString LobbyClosingSoon = new("LobbyClosingSoon");

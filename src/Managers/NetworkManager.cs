@@ -35,6 +35,11 @@ internal static class NetworkManager
         if (InnerNetClient == null)
             return;
 
+        // Messages left over from the last lobby can still be sent while the next one is connecting.
+        // Drop them, disconnecting here would cancel the new connection.
+        if (InnerNetClient.connection == null)
+            return;
+
         try
         {
             StreamlineMessage(writer, writer.SendOption);
@@ -52,10 +57,6 @@ internal static class NetworkManager
                 {
                     InnerNetClient.EnqueueDisconnect(DisconnectReasons.Error, "Failed to send message: " + sendErrors.ToString());
                 }
-            }
-            else
-            {
-                InnerNetClient?.EnqueueDisconnect(DisconnectReasons.Custom, "InnerNetClient.connection is null");
             }
         }
     }
