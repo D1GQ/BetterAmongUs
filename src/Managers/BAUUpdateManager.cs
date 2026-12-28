@@ -123,25 +123,23 @@ internal sealed class BAUUpdateManager : MonoBehaviour
         mainMenu?.SetActive(false);
         ambience?.SetActive(false);
 
-        if (BAUUpdateLoader.UpdateInfo != null && BAUUpdateLoader.UpdateInfo.DllLink != string.Empty)
+        string message = "Download link missing!";
+        var update = BAUUpdateLoader.UpdateInfo;
+        if (update != null && update.DllLink != string.Empty)
         {
-            if (BAUUpdateLoader.UpdateInfo.IsNewUpdate())
-            {
-                yield return BAUUpdateLoader.UpdateInfo.CoDownload();
-                WaitForRestart = true;
-                mainMenu?.SetActive(true);
-                ambience?.SetActive(true);
-                yield return new WaitForSeconds(0.2f);
-                Utils.ShowPopUp("Update complete\nRestart required!");
-            }
+            bool installed = false;
+            yield return update.CoDownload(result => installed = result);
+
+            WaitForRestart = installed;
+            message = installed ? "Update complete\nRestart required!" : "Update failed\nPlease try again later!";
         }
-        else
-        {
-            mainMenu?.SetActive(true);
-            ambience?.SetActive(true);
-            yield return new WaitForSeconds(0.2f);
-            Utils.ShowPopUp("Download link missing!");
-        }
+
+        // Always bring the menu back, even when the update failed
+        if (mainMenu != null) mainMenu.SetActive(true);
+        if (ambience != null) ambience.SetActive(true);
+        if (!WaitForRestart && button != null) button.gameObject.SetActive(true);
+        yield return new WaitForSeconds(0.2f);
+        Utils.ShowPopUp(message);
 
         _updateing = false;
     }

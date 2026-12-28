@@ -1,5 +1,7 @@
 ﻿using BetterAmongUs.Data.Config;
+using BetterAmongUs.Generated;
 using BetterAmongUs.Interfaces;
+using BetterAmongUs.Managers;
 using BetterAmongUs.Modules;
 using BetterAmongUs.Modules.OptionItems;
 using BetterAmongUs.Modules.Support;
@@ -64,12 +66,15 @@ internal static class LobbyPatch
 
     internal static float lobbyTimer = 600f; // 10 minute default
     internal static string lobbyTimerDisplay = "";
+    private const float LobbyWarningTime = 60f;
+    private static bool hasWarnedLobbyTimer = false;
 
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Start))]
     [HarmonyPostfix]
     private static void GameStartManager_Start_Postfix(GameStartManager __instance)
     {
         lobbyTimer = 600f; // Reset timer
+        hasWarnedLobbyTimer = false;
 
         var extendedPassiveButton = IMonoExtension.AddExtension<ExtendedPassiveButton>(__instance.StartButton);
         extendedPassiveButton.OnHoldOrShiftClick += () =>
@@ -105,7 +110,25 @@ internal static class LobbyPatch
         int seconds = (int)lobbyTimer % 60;
         lobbyTimerDisplay = $"{minutes:00}:{seconds:00}";
 
+        CheckLobbyTimerWarning();
+
         __instance.MinPlayers = 1; // Allow starting with just 1 player
+    }
+
+    // Warn the host once before an official server closes the lobby, and again if the timer gets extended
+    private static void CheckLobbyTimerWarning()
+    {
+        if (lobbyTimer > LobbyWarningTime)
+        {
+            hasWarnedLobbyTimer = false;
+            return;
+        }
+
+        if (hasWarnedLobbyTimer || !BAUConfigs.LobbyTimerWarning.Value || !GameState.IsHost || !GameState.IsVanillaServer)
+            return;
+
+        hasWarnedLobbyTimer = true;
+        BetterNotificationManager.Notify($"<color=#ff8800>{TranslationStrings.LobbyClosingSoon.Format(((int)LobbyWarningTime).ToString())}</color>", 6f);
     }
 
     [HarmonyPatch(typeof(GameStartManager), nameof(GameStartManager.Update))]

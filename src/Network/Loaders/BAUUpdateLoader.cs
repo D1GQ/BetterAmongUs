@@ -28,18 +28,12 @@ internal sealed class BAUUpdateLoader : MonoBehaviour
     [HideFromIl2Cpp]
     internal IEnumerator CoFetchUpdateData()
     {
-        int count = 0;
-        float delay = 0;
-        while (!GithubAPI.IsInternetAvailable())
+        bool online = false;
+        yield return GitHubFile.CoWaitForInternet(result => online = result);
+        if (!online)
         {
-            count++;
-            if (count >= 17)
-            {
-                Destroy(this);
-                yield break;
-            }
-            if (delay < 30f) delay += 2.5f;
-            yield return new WaitForSeconds(delay);
+            Destroy(this);
+            yield break;
         }
 
         string callBack = "";

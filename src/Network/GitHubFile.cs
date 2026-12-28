@@ -12,6 +12,49 @@ namespace BetterAmongUs.Network;
 /// </summary>
 internal static class GitHubFile
 {
+    private const string ConnectivityCheckUrl = "https://clients3.google.com/generate_204";
+    private const float ConnectivityCheckTimeout = 10f;
+    private const int MaxConnectivityAttempts = 17;
+
+    /// <summary>
+    /// Waits until there is an internet connection, without freezing the game while checking.
+    /// </summary>
+    /// <param name="callback">Called once with true when online, or false after running out of attempts.</param>
+    /// <returns>IEnumerator for coroutine execution.</returns>
+    internal static IEnumerator CoWaitForInternet(Action<bool> callback)
+    {
+        float delay = 0f;
+
+        for (int attempt = 1; attempt <= MaxConnectivityAttempts; attempt++)
+        {
+            if (Application.internetReachability != NetworkReachability.NotReachable)
+            {
+                var www = UnityWebRequest.Get(ConnectivityCheckUrl);
+                var operation = www.SendWebRequest();
+                float startTime = Time.time;
+
+                while (!operation.isDone && Time.time - startTime < ConnectivityCheckTimeout)
+                {
+                    yield return null;
+                }
+
+                bool online = operation.isDone && www.result == UnityWebRequest.Result.Success && www.responseCode == 204;
+                www.Dispose();
+
+                if (online)
+                {
+                    callback.Invoke(true);
+                    yield break;
+                }
+            }
+
+            if (delay < 30f) delay += 2.5f;
+            yield return new WaitForSeconds(delay);
+        }
+
+        callback.Invoke(false);
+    }
+
     /// <summary>
     /// Downloads an individual file from the remote repository and saves it locally.
     /// </summary>
@@ -58,9 +101,12 @@ internal static class GitHubFile
 
         if (www.result == UnityWebRequest.Result.Success)
         {
-            CustomLoadingBarManager.SetLoadingPercent(100f, "Saving File!");
-            yield return new WaitForSeconds(1f);
-            CustomLoadingBarManager.ToggleLoadingBar(false);
+            if (showProgress)
+            {
+                CustomLoadingBarManager.SetLoadingPercent(100f, "Saving File!");
+                yield return new WaitForSeconds(1f);
+                CustomLoadingBarManager.ToggleLoadingBar(false);
+            }
         }
         else
         {
@@ -71,10 +117,12 @@ internal static class GitHubFile
                 yield return new WaitForSeconds(2f);
                 CustomLoadingBarManager.ToggleLoadingBar(false);
             }
+            www.Dispose();
             yield break;
         }
 
         byte[] bytes = www.downloadHandler.GetNativeData().ToArray();
+        www.Dispose();
         File.WriteAllBytes(localFilePath, bytes);
 
         BAUPlugin.Logger.Log($"Saved file: {localFilePath}");
@@ -99,6 +147,7 @@ internal static class GitHubFile
         if (www.result != UnityWebRequest.Result.Success)
         {
             BAUPlugin.Logger.Error($"Error downloading {url}: {www.error}");
+            www.Dispose();
             yield break;
         }
 

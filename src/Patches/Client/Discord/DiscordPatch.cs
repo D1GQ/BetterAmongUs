@@ -23,7 +23,7 @@ internal static class DiscordPatch
         if (activity == null)
             return;
 
-        string details = $"BAU {BAUPlugin.ModInfo.VERSION_STRING}";
+        string details = $"BBAU {BAUPlugin.ModInfo.VERSION_STRING}";
         activity.Details = details;
 
         // Skip lobby info processing if Discord already shows "In Menus"
@@ -41,16 +41,16 @@ internal static class DiscordPatch
                 {
                     // Show lobby code with region in parentheses
                     if (GameState.IsNormalGame)
-                        details = $"BAU - {lobbycode} ({region})";
+                        details = $"BBAU - {lobbycode} ({region})";
                     else if (GameState.IsHideNSeek)
-                        details = $"BAU Hide & Seek - {lobbycode} ({region})";
+                        details = $"BBAU Hide & Seek - {lobbycode} ({region})";
                 }
             }
             else
             {
                 // Streamer mode hides lobby code, only show mode info
                 if (GameState.IsHideNSeek)
-                    details = $"BAU v{BAUPlugin.ModInfo.VERSION_STRING} - Hide & Seek";
+                    details = $"BBAU {BAUPlugin.ModInfo.VERSION_STRING} - Hide & Seek";
             }
         }
         catch

@@ -34,12 +34,12 @@ public static class TranslationStrings
     }
 
     /// <summary>
-    /// Base Translation: BAU
+    /// Base Translation: BBAU
     /// </summary>
     public static readonly TranslationString BAU = new("BAU");
 
     /// <summary>
-    /// Base Translation: BetterAmongUs
+    /// Base Translation: BetterBetterAmongUs
     /// </summary>
     public static readonly TranslationString BetterAmongUs = new("BetterAmongUs");
 
@@ -112,6 +112,16 @@ public static class TranslationStrings
     /// Base Translation: Host: {0}
     /// </summary>
     public static readonly TranslationString HostInMeeting = new("HostInMeeting");
+
+    /// <summary>
+    /// Base Translation: ({0} features failed to load)
+    /// </summary>
+    public static readonly TranslationString FailedPatches = new("FailedPatches");
+
+    /// <summary>
+    /// Base Translation: This lobby will close in {0} seconds!
+    /// </summary>
+    public static readonly TranslationString LobbyClosingSoon = new("LobbyClosingSoon");
 
     /// <summary>
     /// Base Translation: Preset {0}
@@ -312,6 +322,16 @@ public static class TranslationStrings
     /// Base Translation: ShowFPS
     /// </summary>
     public static readonly TranslationString BetterOption_ShowFPS = new("BetterOption.ShowFPS");
+
+    /// <summary>
+    /// Base Translation: Show Clock
+    /// </summary>
+    public static readonly TranslationString BetterOption_ShowClock = new("BetterOption.ShowClock");
+
+    /// <summary>
+    /// Base Translation: Lobby Timer Warning
+    /// </summary>
+    public static readonly TranslationString BetterOption_LobbyTimerWarning = new("BetterOption.LobbyTimerWarning");
 
     /// <summary>
     /// Base Translation: Vent Color Groups

@@ -1,7 +1,7 @@
 {
   "LanguageID": "0",
-  "BAU": "BAU",
-  "BetterAmongUs": "BetterAmongUs",
+  "BAU": "BBAU",
+  "BetterAmongUs": "BetterBetterAmongUs",
   "BAUMark": "♻",
   "WarningIcon": "⚠",
   "Host": "Host",
@@ -16,6 +16,8 @@
   "SystemNotification": "System Notification",
   "ModdedLobbyMsg": "{0} does not support\n<b>Modded Lobbies</b>",
   "HostInMeeting": "Host: {0}",
+  "FailedPatches": "({0} features failed to load)",
+  "LobbyClosingSoon": "This lobby will close in {0} seconds!",
   "Setting.Preset": "Preset {0}",
   "Setting.Presets": "Presets",
 
@@ -61,6 +63,8 @@
   "BetterOption.LobbyTheme": "Disable Lobby Theme",
   "BetterOption.UnlockFPS": "UnlockFPS",
   "BetterOption.ShowFPS": "ShowFPS",
+  "BetterOption.ShowClock": "Show Clock",
+  "BetterOption.LobbyTimerWarning": "Lobby Timer Warning",
   "BetterOption.VentColorGroups": "Vent Color Groups",
   "BetterOption.MinimapIcons": "Minimap Icons",
   "BetterOption.BetterMinimapColors": "Better Minimap Colors",

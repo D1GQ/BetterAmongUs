@@ -6,14 +6,14 @@ namespace BetterAmongUs;
 internal partial class BAUPlugin
 {
     /// <summary>
-    /// Contains metadata and constants for the BetterAmongUs mod.
+    /// Contains metadata and constants for the BetterBetterAmongUs mod.
     /// </summary>
     internal static class ModInfo
     {
         /// <summary>
         /// The base version number of the mod in MAJOR.MINOR.PATCH format.
         /// </summary>
-        internal const string VERSION_NUMBER = "1.3.4";
+        internal const string VERSION_NUMBER = "1.4.0";
 
         /// <summary>
         /// The beta release number. Increment this for each beta release.
@@ -50,32 +50,33 @@ internal partial class BAUPlugin
         public static string BuildDate = ThisAssembly.Metadata.BuildDate;
 
         /// <summary>
-        /// The name of BAU.
+        /// The name of the mod.
         /// </summary>
-        internal const string PLUGIN_NAME = "BetterAmongUs";
+        internal const string PLUGIN_NAME = "BetterBetterAmongUs";
 
         /// <summary>
-        /// The GUID (Globally Unique Identifier) of BAU.
+        /// The GUID (Globally Unique Identifier) of the mod.
         /// </summary>
+        /// <remarks>
+        /// Kept the same as the original BetterAmongUs on purpose: mods that look for BAU still find it,
+        /// existing configs carry over, and BepInEx only loads the newest of the two if both are installed.
+        /// </remarks>
         internal const string PLUGIN_GUID = "com.d1gq.betteramongus";
 
         /// <summary>
-        /// Gets the list of supported Among Us versions.
+        /// Gets the list of supported Among Us versions, newest first.
         /// </summary>
         internal static string[] SupportedAmongUsVersions =
         [
+            "2026.12.2",
+            "2026.12.1",
             "2026.9.29"
         ];
 
         /// <summary>
         /// The GitHub repository URL for BAU.
         /// </summary>
-        internal const string GITHUB = ThisAssembly.Git.RepositoryUrl;
-
-        /// <summary>
-        /// The Discord invite URL for BAU.
-        /// </summary>
-        internal const string DISCORD = "https://discord.gg/vjYrXpzNAn";
+        internal const string GITHUB = "https://github.com/jamalisontop69/BetterBetterAmongUs";
 
         /// <summary>
         /// Indicator rather that BAU is running on Starlight for Android.

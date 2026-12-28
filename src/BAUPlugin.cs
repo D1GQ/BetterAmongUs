@@ -80,9 +80,15 @@ internal partial class BAUPlugin : BasePlugin
     /// </summary>
     private static ManualLogSource? _manualLogSource;
 
+    /// <summary>
+    /// Gets how many patch classes could not be applied to the running version of Among Us.
+    /// </summary>
+    internal static int FailedPatchCount { get; private set; }
+
     public override void Load()
     {
         Instance = this;
+        SetupLogger();
 
         try
         {
@@ -123,17 +129,44 @@ internal partial class BAUPlugin : BasePlugin
         BetterDataManager.Initialize();
         AudioOverrideManager.Initialize();
         Translator.Initialize();
-        Harmony.PatchAll();
+        ApplyPatches();
         GameSettingsPatch.SetupSettings(true);
         BAUModdedSupportEvents.OnBAUOptionsLoadedEvent.InvokeAll([.. OptionItem.AllOptions.Cast<object>()]);
         AutoRegisterAttribute.Initialize();
         OutfitData.Initialize();
         SceneManager.add_sceneLoaded((Action<Scene, LoadSceneMode>)OnSceneLoaded);
 
-        Logger.Log("Better Among Us successfully loaded!");
+        Logger.Log("Better Better Among Us successfully loaded!");
 
         string SupportedVersions = string.Join(" ", ModInfo.SupportedAmongUsVersions);
-        Logger.Log($"BetterAmongUs {ModInfo.VERSION_STRING}-{ModInfo.BuildDate} - [{AppVersion} --> {SupportedVersions}] {Utils.GetPlatformName(PlatformData.Platform)}");
+        Logger.Log($"{ModInfo.PLUGIN_NAME} {ModInfo.VERSION_STRING}-{ModInfo.BuildDate} - [{AppVersion} --> {SupportedVersions}] {Utils.GetPlatformName(PlatformData.Platform)}");
+    }
+
+    /// <summary>
+    /// Applies every Harmony patch class on its own, so one patch that no longer matches
+    /// the game after an Among Us update can't stop the rest of the mod from loading.
+    /// </summary>
+    private static void ApplyPatches()
+    {
+        FailedPatchCount = 0;
+
+        foreach (var type in AccessTools.GetTypesFromAssembly(ModInfo.Assembly))
+        {
+            try
+            {
+                Harmony.CreateClassProcessor(type).Patch();
+            }
+            catch (Exception ex)
+            {
+                FailedPatchCount++;
+                Logger.Error($"Could not fully apply {type.FullName}: {ex}", "Patches");
+            }
+        }
+
+        if (FailedPatchCount > 0)
+        {
+            Logger.Warning($"{FailedPatchCount} patch class(es) failed on Among Us {AppVersion}, some features may not work", "Patches");
+        }
     }
 
     /// <summary>
@@ -161,21 +194,36 @@ internal partial class BAUPlugin : BasePlugin
     }
 
     /// <summary>
+    /// Creates the logger. Runs on every platform, including Starlight where there is no console window.
+    /// </summary>
+    private static void SetupLogger()
+    {
+        _manualLogSource = BepInEx.Logging.Logger.CreateLogSource(ModInfo.PLUGIN_GUID);
+        Logger = new BAULogger(_manualLogSource);
+
+        try
+        {
+            Encryptor.Initialize();
+        }
+        catch (Exception ex)
+        {
+            Logger.Error(ex);
+        }
+    }
+
+    /// <summary>
     /// Sets up the console window for logging.
     /// </summary>
     private static void SetupConsole()
     {
-        Encryptor.Initialize();
         ConsoleManager.CreateConsole();
         ConsoleManager.ConfigPreventClose.Value = true;
         if (ConsoleManager.ConfigConsoleEnabled.Value) ConsoleManager.DetachConsole();
         ConsoleManager.ConfigConsoleEnabled.Value = false;
-        ConsoleManager.SetConsoleTitle("Among Us - BAU Console");
-        _manualLogSource = BepInEx.Logging.Logger.CreateLogSource(ModInfo.PLUGIN_GUID);
-        Logger = new BAULogger(_manualLogSource);
+        ConsoleManager.SetConsoleTitle("Among Us - BBAU Console");
         var customLogListener = new CustomLogListener(Logger);
         BepInEx.Logging.Logger.Listeners.Add(customLogListener);
         ConsoleManager.SetConsoleColor(ConsoleColor.Green);
-        ConsoleManager.ConsoleStream.WriteLine($".--------------------------------------------------------------------------------.\r\n|  ____       _   _                 _                                  _   _     |\r\n| | __ )  ___| |_| |_ ___ _ __     / \\   _ __ ___   ___  _ __   __ _  | | | |___ |\r\n| |  _ \\ / _ \\ __| __/ _ \\ '__|   / _ \\ | '_ ` _ \\ / _ \\| '_ \\ / _` | | | | / __||\r\n| | |_) |  __/ |_| ||  __/ |     / ___ \\| | | | | | (_) | | | | (_| | | |_| \\__ \\|\r\n| |____/ \\___|\\__|\\__\\___|_|    /_/   \\_\\_| |_| |_|\\___/|_| |_|\\__, |  \\___/|___/|\r\n|                                                              |___/             |\r\n'--------------------------------------------------------------------------------'");
+        ConsoleManager.ConsoleStream.WriteLine(".-------------------------------------------------------------.\r\n|  ____       _   _              ____       _   _             |\r\n| | __ )  ___| |_| |_ ___ _ __  | __ )  ___| |_| |_ ___ _ __  |\r\n| |  _ \\ / _ \\ __| __/ _ \\ '__| |  _ \\ / _ \\ __| __/ _ \\ '__| |\r\n| | |_) |  __/ |_| ||  __/ |    | |_) |  __/ |_| ||  __/ |    |\r\n| |____/ \\___|\\__|\\__\\___|_|    |____/ \\___|\\__|\\__\\___|_|    |\r\n|     _                                  _   _                |\r\n|    / \\   _ __ ___   ___  _ __   __ _  | | | |___            |\r\n|   / _ \\ | '_ ` _ \\ / _ \\| '_ \\ / _` | | | | / __|           |\r\n|  / ___ \\| | | | | | (_) | | | | (_| | | |_| \\__ \\           |\r\n| /_/   \\_\\_| |_| |_|\\___/|_| |_|\\__, |  \\___/|___/           |\r\n|                                |___/                        |\r\n'-------------------------------------------------------------'");
     }
 }

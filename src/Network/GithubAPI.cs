@@ -106,34 +106,4 @@ internal sealed class GithubAPI : MonoBehaviour
             HasConnectedAPI = true;
         }
     }
-
-    /// <summary>
-    /// Checks if internet connectivity is available.
-    /// </summary>
-    /// <returns>True if internet connection is available; otherwise, false.</returns>
-    /// <remarks>
-    /// Performs a quick test by attempting to connect to Google's 204 endpoint.
-    /// </remarks>
-    internal static bool IsInternetAvailable()
-    {
-        if (Application.internetReachability == NetworkReachability.NotReachable)
-            return false;
-
-        UnityWebRequest? www = null;
-        try
-        {
-            www = UnityWebRequest.Get("https://clients3.google.com/generate_204");
-            www.SendWebRequest();
-            while (!www.isDone) { }
-            return www.result == UnityWebRequest.Result.Success && www.responseCode == 204;
-        }
-        catch
-        {
-            return false;
-        }
-        finally
-        {
-            www?.Dispose();
-        }
-    }
 }

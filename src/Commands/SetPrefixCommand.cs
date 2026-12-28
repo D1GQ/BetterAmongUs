@@ -27,9 +27,9 @@ internal sealed class SetPrefixCommand : BaseCommand
         if (!_prefixArgument.TryParse(out var prefix))
             return;
 
-        prefix = prefix.ToCharArray()?.First().ToString();
-        if (!string.IsNullOrEmpty(prefix))
+        if (!string.IsNullOrWhiteSpace(prefix))
         {
+            prefix = prefix[..1];
             BAUConfigs.CommandPrefix.Value = prefix;
             CommandResultText($"Command prefix set from <#c1c100>{oldPrefix}</color> to <#c1c100>{prefix}</color>");
         }

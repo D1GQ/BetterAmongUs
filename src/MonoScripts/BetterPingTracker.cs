@@ -26,6 +26,7 @@ internal sealed class BetterPingTracker : MonoBehaviour
 
     private AspectPosition? aspectPosition;
     private TextMeshPro? text;
+    private float smoothedDeltaTime;
 
     /// <summary>
     /// Initializes the BetterPingTracker with the required UI components.
@@ -56,6 +57,9 @@ internal sealed class BetterPingTracker : MonoBehaviour
         if (aspectPosition == null || text == null)
             return;
 
+        // Average the frame time so the FPS counter is readable instead of changing every frame
+        smoothedDeltaTime = smoothedDeltaTime <= 0f ? Time.deltaTime : Mathf.Lerp(smoothedDeltaTime, Time.deltaTime, 0.05f);
+
         // Update position and appearance
         if (ChatPatch.IsChatVisible)
         {
@@ -84,13 +88,17 @@ internal sealed class BetterPingTracker : MonoBehaviour
             sb.AppendFormat("{0}: <b>{1}</b>\n", TranslationStrings.Timer.LocalizedString.ToUpper(), $"<{timeColor}>{lobbyTimerDisplay}</color>");
         }
 
-        sb.Append($"<color=#00dbdb><size=75%>BetterAmongUs {BAUPlugin.ModInfo.VERSION_STRING}</size></color>\n");
+        sb.Append($"<color=#00dbdb><size=75%>{BAUPlugin.ModInfo.PLUGIN_NAME} {BAUPlugin.ModInfo.VERSION_STRING}</size></color>\n");
         sb.Append($"<color=#8A8A8A>{BAUPlugin.ModInfo.GITHUB}</color>\n".Size(52f));
 
         if (BAUConfigs.ShowFPS.Value)
         {
-            float FPSNum = 1.0f / Time.deltaTime;
-            sb.AppendFormat("<color=#0dff00><size=75%>FPS: <b>{0}</b></size></color>\n", (int)FPSNum);
+            sb.AppendFormat("<color=#0dff00><size=75%>FPS: <b>{0}</b></size></color>\n", Mathf.RoundToInt(1f / Mathf.Max(smoothedDeltaTime, 0.0001f)));
+        }
+
+        if (BAUConfigs.ShowClock.Value)
+        {
+            sb.AppendFormat("<color=#ababab><size=75%>{0}</size></color>\n", DateTime.Now.ToShortTimeString());
         }
 
         // Add Host Info if not in lobby

@@ -50,7 +50,7 @@ internal static class MainMenuManagerPatch
             logo.transform.localScale = new Vector3(0.003f, 0.0025f, 0f);
 
             // Replace Among Us sprite with Better Among Us logo
-            logo.GetComponent<SpriteRenderer>().sprite = Utils.LoadSprite("BetterAmongUs.Resources.Images.BetterAmongUs-Logo.png", 1f);
+            logo.GetComponent<SpriteRenderer>().sprite = Utils.LoadSprite("BetterAmongUs.Resources.Images.BetterBetterAmongUs-Logo.png", 1f);
         }
 
         // Apply custom colors to main menu background
