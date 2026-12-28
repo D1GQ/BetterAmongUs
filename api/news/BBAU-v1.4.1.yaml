@@ -13,6 +13,7 @@
 
  #### Changed
  - **Options Tab**: Now called Better Better Options
+ - **Player Tag**: Now says Better Better User
  ---
  #### Bug Fixes
  - Fixed crashes and kicks when joining a lobby with BeanWorks installed, by keeping its UnlockCosmetics setting off
