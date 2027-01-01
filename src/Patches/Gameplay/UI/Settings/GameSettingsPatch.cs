@@ -12,6 +12,7 @@ namespace BetterAmongUs.Patches.Gameplay.UI.Settings;
 internal sealed class BetterGameSettings
 {
     internal static OptionFloatItem? KickCooldown;
+    internal static OptionStringItem? AnticheatSeverity;
     internal static OptionStringItem? WhenCheating;
     internal static OptionCheckboxItem? InvalidFriendCode;
     internal static OptionCheckboxItem? UseBanPlayerList;
@@ -69,6 +70,8 @@ internal static class GameSettingsPatch
             {
                 OptionTitleItem.Create(BetterSettingsTab, TranslationStrings.BetterSetting_TextHeader_HostOnly);
                 BetterGameSettings.KickCooldown = OptionFloatItem.Create(BetterSettingsTab, TranslationStrings.BetterSetting_Setting_KickCooldown, (0f, 3f, 0.1f), 2f, ("", "s"));
+                BetterGameSettings.AnticheatSeverity = OptionStringItem.Create(BetterSettingsTab, TranslationStrings.BetterSetting_Setting_AnticheatSeverity,
+                    [TranslationStrings.BetterSetting_Setting_AnticheatSeverity_Low, TranslationStrings.BetterSetting_Setting_AnticheatSeverity_Medium, TranslationStrings.BetterSetting_Setting_AnticheatSeverity_High], 0);
                 BetterGameSettings.WhenCheating = OptionStringItem.Create(BetterSettingsTab, TranslationStrings.BetterSetting_Setting_WhenCheating,
                     [TranslationStrings.BetterSetting_Setting_WhenCheating_Notify, TranslationStrings.BetterSetting_Setting_WhenCheating_Kick, TranslationStrings.BetterSetting_Setting_WhenCheating_Ban], 2);
                 BetterGameSettings.InvalidFriendCode = OptionCheckboxItem.Create(BetterSettingsTab, TranslationStrings.BetterSetting_Setting_InvalidFriendCode, true);

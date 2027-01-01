@@ -6,6 +6,7 @@ using BetterAmongUs.Modules;
 using BetterAmongUs.MonoScripts.Extended;
 using BetterAmongUs.Patches.Gameplay.UI.Settings;
 using BetterAmongUs.Utilities;
+using BetterAmongUs.Utilities.Extension;
 using Cpp2IL.Core.Extensions;
 using TMPro;
 using UnityEngine;
@@ -144,7 +145,7 @@ internal static class BetterNotificationManager
         BAUPlugin.Logger.LogCheat($"{player.cosmetics.nameText.text} Info: {player.Data.PlayerName} - {player.Data.FriendCode} - {player.GetHashPuid()}");
         BAUPlugin.Logger.LogCheat(Utils.RemoveHtmlText(textConsole + " " + reason));
 
-        if (antiCheatFlags.HasFlag(AntiCheatFlags.Absolute))
+        if (antiCheatFlags.IsAtLeast((AntiCheatFlags)BetterGameSettings.AnticheatSeverity.GetValue()))
         {
             string byAntiCheat = TranslationStrings.AntiCheat_ByAntiCheat.LocalizedString;
             string kickMessage = string.Format(TranslationStrings.AntiCheat_KickMessage.LocalizedString, byAntiCheat, reason);

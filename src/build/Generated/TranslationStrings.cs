@@ -394,6 +394,26 @@ public static class TranslationStrings
     public static readonly TranslationString BetterSetting_Setting_KickCooldown = new("BetterSetting.Setting.KickCooldown");
 
     /// <summary>
+    /// Base Translation: Only flag Anticheat severity levels above or equal to
+    /// </summary>
+    public static readonly TranslationString BetterSetting_Setting_AnticheatSeverity = new("BetterSetting.Setting.AnticheatSeverity");
+
+    /// <summary>
+    /// Base Translation: Low
+    /// </summary>
+    public static readonly TranslationString BetterSetting_Setting_AnticheatSeverity_Low = new("BetterSetting.Setting.AnticheatSeverity.Low");
+
+    /// <summary>
+    /// Base Translation: Medium
+    /// </summary>
+    public static readonly TranslationString BetterSetting_Setting_AnticheatSeverity_Medium = new("BetterSetting.Setting.AnticheatSeverity.Medium");
+
+    /// <summary>
+    /// Base Translation: High
+    /// </summary>
+    public static readonly TranslationString BetterSetting_Setting_AnticheatSeverity_High = new("BetterSetting.Setting.AnticheatSeverity.High");
+
+    /// <summary>
     /// Base Translation: When a player is caught cheating
     /// </summary>
     public static readonly TranslationString BetterSetting_Setting_WhenCheating = new("BetterSetting.Setting.WhenCheating");

@@ -80,6 +80,10 @@
   "BetterSetting.TextHeader.Detections": "<color=#4f92ff>Detections</color>",
 
   "BetterSetting.Setting.KickCooldown": "Kick cooldown",
+  "BetterSetting.Setting.AnticheatSeverity": "Severity levels above or equal to",
+  "BetterSetting.Setting.AnticheatSeverity.Low": "Low",
+  "BetterSetting.Setting.AnticheatSeverity.Medium": "Medium",
+  "BetterSetting.Setting.AnticheatSeverity.High": "High",
   "BetterSetting.Setting.WhenCheating": "When a player is caught cheating",
   "BetterSetting.Setting.WhenCheating.Notify": "Notify",
   "BetterSetting.Setting.WhenCheating.Kick": "Kick",
